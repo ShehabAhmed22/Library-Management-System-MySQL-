@@ -1,0 +1,848 @@
+import { Suspense, useState, useMemo, useCallback, useEffect } from "react";
+import {
+  Search,
+  Printer,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  Calendar,
+} from "lucide-react";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+
+// Table
+import {
+  useReactTable,
+  getCoreRowModel,
+  flexRender,
+} from "@tanstack/react-table";
+
+// Components
+import { ApiErrorBoundary } from "../../../components/error/ApiErrorBoundary";
+import { ComponentLoader } from "../../../components/loading/ComponentLoader";
+import { DataLoader } from "../../../components/loading/DataLoader";
+
+// React-Query && Context
+import {
+  useGetSaleInvoices,
+  useUpdateSaleInvoice,
+} from "../../../store/saleInvoice/saleInvoice.slice";
+import { useTheme } from "../../../context/ThemeContext";
+import { useLanguage } from "../../../context/LanguageContext";
+import { toast } from "react-hot-toast";
+
+// Main Sale Invoices Component
+function SaleInvoicesContent() {
+  const { theme } = useTheme();
+  const { t } = useLanguage();
+  const updateSaleInvoice = useUpdateSaleInvoice();
+
+  // State
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
+
+  // Debounced search effect
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (search.length >= 2 || search.length === 0) {
+        setDebouncedSearch(search);
+        setPage(1);
+      }
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Queries
+  const { data, isLoading, error } = useGetSaleInvoices(
+    page,
+    limit,
+    debouncedSearch,
+    statusFilter,
+    startDate,
+    endDate,
+  );
+
+  // Helper function to format status badge
+  const getStatusBadge = (status) => {
+    const colors = {
+      PAID: { bg: theme.colors.successLight, text: theme.colors.success },
+      DELETED: { bg: theme.colors.errorLight, text: theme.colors.error },
+    };
+    return colors[status] || colors.PAID;
+  };
+
+  // Print invoice function
+  const handlePrintInvoice = (invoice) => {
+    const printWindow = window.open("", "_blank");
+    const invoiceHtml = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Sale Invoice - ${invoice.invoiceNumber}</title>
+        <style>
+          body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+          }
+          .header { 
+            text-align: center; 
+            margin-bottom: 30px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+          }
+          .header h1 { margin: 0; color: #333; }
+          .header p { margin: 5px 0; color: #666; }
+          .info-section { 
+            display: flex; 
+            justify-content: space-between;
+            margin-bottom: 30px;
+          }
+          .info-box {
+            flex: 1;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            margin: 0 10px;
+          }
+          .info-box h3 { 
+            margin: 0 0 10px 0; 
+            color: #333;
+            font-size: 14px;
+            text-transform: uppercase;
+          }
+          .info-box p { 
+            margin: 5px 0; 
+            font-size: 13px;
+            color: #666;
+          }
+          table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-bottom: 20px;
+          }
+          th { 
+            background: #333; 
+            color: white; 
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+          }
+          td { 
+            padding: 10px; 
+            border-bottom: 1px solid #ddd;
+            font-size: 13px;
+          }
+          .total-section {
+            text-align: right;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #333;
+          }
+          .total-row {
+            display: flex;
+            justify-content: flex-end;
+            margin: 10px 0;
+            font-size: 14px;
+          }
+          .total-label {
+            font-weight: bold;
+            margin-right: 20px;
+            min-width: 150px;
+            text-align: right;
+          }
+          .total-value {
+            min-width: 100px;
+            text-align: right;
+          }
+          .grand-total {
+            font-size: 18px;
+            color: #333;
+            font-weight: bold;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+          }
+          .footer {
+            margin-top: 50px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+          }
+          .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+          }
+          .status-paid {
+            background: #d4edda;
+            color: #155724;
+          }
+          .status-deleted {
+            background: #f8d7da;
+            color: #721c24;
+          }
+          @media print {
+            body { padding: 0; }
+            .no-print { display: none; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>SALE INVOICE</h1>
+          <p>Invoice #: ${invoice.invoiceNumber}</p>
+          <p>Barcode: ${invoice.barcode}</p>
+          <span class="status-badge status-${invoice.status.toLowerCase()}">
+            ${invoice.status}
+          </span>
+        </div>
+
+        <div class="info-section">
+          <div class="info-box">
+            <h3>Customer Information</h3>
+            <p><strong>${invoice.customer?.name || "Walk-in Customer"}</strong></p>
+            ${invoice.customer?.phone ? `<p>Phone: ${invoice.customer.phone}</p>` : ""}
+            ${invoice.customer?.age ? `<p>Age: ${invoice.customer.age}</p>` : ""}
+          </div>
+
+          <div class="info-box">
+            <h3>Invoice Details</h3>
+            <p><strong>Date:</strong> ${new Date(invoice.createdAt).toLocaleDateString()}</p>
+            <p><strong>Time:</strong> ${new Date(invoice.createdAt).toLocaleTimeString()}</p>
+            <p><strong>Cashier:</strong> ${invoice.cashier?.username || "Admin"}</p>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th>Quantity</th>
+              <th>Unit Price</th>
+              <th>Total Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              invoice.invoiceItems
+                ?.map(
+                  (item, index) => `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${item.product?.name || "N/A"}</td>
+                <td>${item.quantity}</td>
+                <td>$${parseFloat(item.unitPrice).toFixed(2)}</td>
+                <td>$${parseFloat(item.totalPrice).toFixed(2)}</td>
+              </tr>
+            `,
+                )
+                .join("") || ""
+            }
+          </tbody>
+        </table>
+
+        <div class="total-section">
+          <div class="total-row grand-total">
+            <span class="total-label">GRAND TOTAL:</span>
+            <span class="total-value">$${parseFloat(invoice.totalAmount).toFixed(2)}</span>
+          </div>
+        </div>
+
+        <div class="footer">
+          <p>Thank you for your business!</p>
+          <p>Generated on ${new Date().toLocaleString()}</p>
+        </div>
+
+        <div class="no-print" style="text-align: center; margin-top: 30px;">
+          <button onclick="window.print()" style="
+            padding: 10px 30px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+          ">Print Invoice</button>
+          <button onclick="window.close()" style="
+            padding: 10px 30px;
+            background: #666;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+          ">Close</button>
+        </div>
+      </body>
+      </html>
+    `;
+
+    printWindow.document.write(invoiceHtml);
+    printWindow.document.close();
+  };
+
+  // Handle delete invoice
+  const handleDeleteInvoice = async (invoice) => {
+    if (
+      window.confirm(
+        `Are you sure you want to mark invoice ${invoice.invoiceNumber} as DELETED?`,
+      )
+    ) {
+      try {
+        await updateSaleInvoice.mutateAsync({
+          invoiceId: invoice.id,
+          status: "DELETED",
+        });
+        toast.success(
+          t("Invoice marked as deleted") || "Invoice marked as deleted",
+        );
+      } catch (error) {
+        toast.error(
+          t("Failed to delete invoice") || "Failed to delete invoice",
+        );
+        console.error("Delete error:", error);
+      }
+    }
+  };
+
+  // Table columns
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: "invoiceNumber",
+        header: t("Invoice #") || "Invoice #",
+        cell: ({ row }) => (
+          <div>
+            <p className="font-semibold" style={{ color: theme.colors.text }}>
+              {row.original.invoiceNumber}
+            </p>
+            <p
+              className="text-xs"
+              style={{ color: theme.colors.textSecondary }}
+            >
+              {row.original.barcode}
+            </p>
+          </div>
+        ),
+      },
+      {
+        accessorKey: "customer",
+        header: t("Customer") || "Customer",
+        cell: ({ row }) => (
+          <div>
+            <p className="font-medium" style={{ color: theme.colors.text }}>
+              {row.original.customer?.name || "Walk-in"}
+            </p>
+            {row.original.customer?.phone && (
+              <p
+                className="text-sm"
+                style={{ color: theme.colors.textSecondary }}
+              >
+                {row.original.customer.phone}
+              </p>
+            )}
+          </div>
+        ),
+      },
+      {
+        accessorKey: "cashier",
+        header: t("Cashier") || "Cashier",
+        cell: ({ row }) => (
+          <span
+            className="font-medium"
+            style={{ color: theme.colors.textSecondary }}
+          >
+            {row.original.cashier?.username || "Admin"}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "items",
+        header: t("Items") || "Items",
+        cell: ({ row }) => (
+          <span
+            className="font-medium"
+            style={{ color: theme.colors.textSecondary }}
+          >
+            {row.original.invoiceItems?.length || 0} {t("items") || "items"}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "totalAmount",
+        header: t("Total Amount") || "Total Amount",
+        cell: ({ row }) => (
+          <span
+            className="font-bold text-lg"
+            style={{ color: theme.colors.success }}
+          >
+            ${parseFloat(row.original.totalAmount).toFixed(2)}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "status",
+        header: t("Status") || "Status",
+        cell: ({ row }) => {
+          const statusColors = getStatusBadge(row.original.status);
+          return (
+            <span
+              className="px-3 py-1 rounded-full text-xs font-semibold"
+              style={{
+                backgroundColor: statusColors.bg,
+                color: statusColors.text,
+              }}
+            >
+              {row.original.status}
+            </span>
+          );
+        },
+      },
+      {
+        accessorKey: "createdAt",
+        header: t("Date") || "Date",
+        cell: ({ row }) => (
+          <div>
+            <p style={{ color: theme.colors.text }}>
+              {new Date(row.original.createdAt).toLocaleDateString()}
+            </p>
+            <p
+              className="text-xs"
+              style={{ color: theme.colors.textSecondary }}
+            >
+              {new Date(row.original.createdAt).toLocaleTimeString()}
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: "actions",
+        header: t("Actions") || "Actions",
+        cell: ({ row }) => (
+          <div className="flex gap-2 justify-center">
+            <button
+              onClick={() => handlePrintInvoice(row.original)}
+              className="p-2 rounded-lg transition-colors"
+              style={{ color: theme.colors.primary }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor =
+                  theme.colors.primaryLight;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "transparent";
+              }}
+              title={t("Print") || "Print"}
+            >
+              <Printer size={18} />
+            </button>
+            {row.original.status === "PAID" && (
+              <button
+                onClick={() => handleDeleteInvoice(row.original)}
+                disabled={updateSaleInvoice.isLoading}
+                className="p-2 rounded-lg transition-colors disabled:opacity-50"
+                style={{ color: theme.colors.error }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor =
+                    theme.colors.errorLight;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = "transparent";
+                }}
+                title={t("Mark as Deleted") || "Mark as Deleted"}
+              >
+                <span className="text-xs font-semibold">DELETE</span>
+              </button>
+            )}
+          </div>
+        ),
+      },
+    ],
+    [theme, t, updateSaleInvoice.isLoading],
+  );
+
+  // Table instance
+  const table = useReactTable({
+    data: data?.data || [],
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    manualPagination: true,
+    pageCount: data?.pagination?.totalPages || 0,
+  });
+
+  // Handlers
+  const handleSearchChange = useCallback((e) => {
+    setSearch(e.target.value);
+  }, []);
+
+  const handleClearFilters = () => {
+    setSearch("");
+    setStatusFilter("");
+    setStartDate("");
+    setEndDate("");
+    setPage(1);
+  };
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <DataLoader
+        message={t("Loading Sale Invoices") || "Loading sale invoices..."}
+      />
+    );
+  }
+
+  // Error state
+  if (error) {
+    throw error;
+  }
+
+  return (
+    <div className="p-3 sm:p-4 lg:p-6">
+      {/* Header */}
+      <div className="flex justify-between items-center mb-4 sm:mb-6">
+        <h1
+          className="text-xl sm:text-2xl font-bold"
+          style={{ color: theme.colors.text }}
+        >
+          {t("Sale Invoices") || "Sale Invoices"}
+        </h1>
+      </div>
+
+      {/* Search & Filter Toggle */}
+      <div className="mb-4 sm:mb-6 space-y-3 sm:space-y-4">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+          {/* Search Bar */}
+          <div className="flex-1 relative">
+            <Search
+              size={18}
+              className="absolute left-3 top-1/2 transform -translate-y-1/2"
+              style={{ color: theme.colors.textSecondary }}
+            />
+            <input
+              type="text"
+              placeholder={t("Search invoices...") || "Search invoices..."}
+              value={search}
+              onChange={handleSearchChange}
+              className="w-full pl-10 pr-4 py-2 text-sm sm:text-base rounded-lg outline-none transition-colors"
+              style={{
+                backgroundColor: theme.colors.surface,
+                border: `1px solid ${theme.colors.border}`,
+                color: theme.colors.text,
+              }}
+            />
+            {search.length > 0 && search.length < 2 && (
+              <span
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-xs"
+                style={{ color: theme.colors.textSecondary }}
+              >
+                {t("Min 2 characters") || "Min 2 characters"}
+              </span>
+            )}
+          </div>
+
+          {/* Filter Toggle Button */}
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg transition-colors text-sm sm:text-base"
+            style={{
+              backgroundColor: theme.colors.surface,
+              border: `1px solid ${theme.colors.border}`,
+              color: theme.colors.text,
+            }}
+          >
+            <Filter size={16} className="sm:w-[18px] sm:h-[18px]" />
+            {showFilters ? t("Hide Filters") : t("Show Filters")}
+          </button>
+        </div>
+
+        {/* Filters Section */}
+        {showFilters && (
+          <div
+            className="p-3 sm:p-4 rounded-lg space-y-3 sm:space-y-4"
+            style={{
+              backgroundColor: theme.colors.surface,
+              border: `1px solid ${theme.colors.border}`,
+            }}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              {/* Status Filter */}
+              <div>
+                <label
+                  className="block text-xs sm:text-sm font-medium mb-2"
+                  style={{ color: theme.colors.text }}
+                >
+                  {t("Status") || "Status"}
+                </label>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base rounded-lg outline-none transition-colors"
+                  style={{
+                    backgroundColor: theme.colors.background,
+                    border: `1px solid ${theme.colors.border}`,
+                    color: theme.colors.text,
+                  }}
+                >
+                  <option value="">
+                    {t("All Statuses") || "All Statuses"}
+                  </option>
+                  <option value="PAID">{t("Paid") || "Paid"}</option>
+                  <option value="DELETED">{t("Deleted") || "Deleted"}</option>
+                </select>
+              </div>
+
+              {/* Start Date */}
+              <div>
+                <label
+                  className="block text-xs sm:text-sm font-medium mb-2"
+                  style={{ color: theme.colors.text }}
+                >
+                  {t("Start Date") || "Start Date"}
+                </label>
+                <DatePicker
+                  selected={startDate ? new Date(startDate) : null}
+                  onChange={(date) => {
+                    setStartDate(date ? date.toISOString() : "");
+                    setPage(1);
+                  }}
+                  dateFormat="MMMM d, yyyy"
+                  placeholderText={
+                    t("Select start date") || "Select start date"
+                  }
+                  isClearable
+                  className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base rounded-lg outline-none transition-colors"
+                  style={{
+                    backgroundColor: theme.colors.background,
+                    border: `1px solid ${theme.colors.border}`,
+                    color: theme.colors.text,
+                  }}
+                  wrapperClassName="w-full"
+                />
+              </div>
+
+              {/* End Date */}
+              <div>
+                <label
+                  className="block text-xs sm:text-sm font-medium mb-2"
+                  style={{ color: theme.colors.text }}
+                >
+                  {t("End Date") || "End Date"}
+                </label>
+                <DatePicker
+                  selected={endDate ? new Date(endDate) : null}
+                  onChange={(date) => {
+                    setEndDate(date ? date.toISOString() : "");
+                    setPage(1);
+                  }}
+                  minDate={startDate ? new Date(startDate) : null}
+                  dateFormat="MMMM d, yyyy"
+                  placeholderText={t("Select end date") || "Select end date"}
+                  isClearable
+                  className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base rounded-lg outline-none transition-colors"
+                  style={{
+                    backgroundColor: theme.colors.background,
+                    border: `1px solid ${theme.colors.border}`,
+                    color: theme.colors.text,
+                  }}
+                  wrapperClassName="w-full"
+                />
+              </div>
+            </div>
+
+            {/* Clear Filters Button */}
+            <div className="flex justify-end">
+              <button
+                onClick={handleClearFilters}
+                className="px-3 sm:px-4 py-2 text-sm sm:text-base rounded-lg transition-colors"
+                style={{
+                  backgroundColor: theme.colors.error,
+                  color: "white",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.opacity = "0.9";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.opacity = "1";
+                }}
+              >
+                {t("Clear Filters") || "Clear Filters"}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Table */}
+      <div
+        className="rounded-lg overflow-hidden mb-4 sm:mb-6"
+        style={{
+          backgroundColor: theme.colors.surface,
+          border: `1px solid ${theme.colors.border}`,
+        }}
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr
+                  key={headerGroup.id}
+                  style={{ backgroundColor: theme.colors.background }}
+                >
+                  {headerGroup.headers.map((header) => (
+                    <th
+                      key={header.id}
+                      className="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs sm:text-sm font-semibold"
+                      style={{ color: theme.colors.text }}
+                    >
+                      {flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {table.getRowModel().rows.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={columns.length}
+                    className="text-center py-6 sm:py-8 text-sm sm:text-base"
+                    style={{ color: theme.colors.textSecondary }}
+                  >
+                    {t("No invoices available") || "No invoices available"}
+                  </td>
+                </tr>
+              ) : (
+                table.getRowModel().rows.map((row) => (
+                  <tr
+                    key={row.id}
+                    className="transition-colors"
+                    style={{ borderTop: `1px solid ${theme.colors.border}` }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor =
+                        theme.colors.background;
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = "transparent";
+                    }}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <td
+                        key={cell.id}
+                        className="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm"
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Pagination */}
+      {data?.pagination && data.pagination.totalPages > 1 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-0">
+          <p
+            className="text-xs sm:text-sm"
+            style={{ color: theme.colors.textSecondary }}
+          >
+            {t("Showing") || "Showing"} {data.pagination.page} {t("of") || "of"}{" "}
+            {data.pagination.totalPages} {t("pages") || "pages"} (
+            {data.pagination.total} {t("total") || "total"})
+          </p>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+              disabled={page === 1}
+              className="flex items-center gap-1 px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{
+                backgroundColor: theme.colors.surface,
+                border: `1px solid ${theme.colors.border}`,
+                color: theme.colors.text,
+              }}
+            >
+              <ChevronLeft size={16} className="sm:w-[18px] sm:h-[18px]" />
+              {t("Previous") || "Previous"}
+            </button>
+            <button
+              onClick={() => setPage((prev) => prev + 1)}
+              disabled={page >= data.pagination.totalPages}
+              className="flex items-center gap-1 px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{
+                backgroundColor: theme.colors.surface,
+                border: `1px solid ${theme.colors.border}`,
+                color: theme.colors.text,
+              }}
+            >
+              {t("Next") || "Next"}
+              <ChevronRight size={16} className="sm:w-[18px] sm:h-[18px]" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Custom DatePicker Styles */}
+      <style jsx global>{`
+        .react-datepicker {
+          background-color: ${theme.colors.surface} !important;
+          border: 1px solid ${theme.colors.border} !important;
+          color: ${theme.colors.text} !important;
+        }
+        .react-datepicker__header {
+          background-color: ${theme.colors.background} !important;
+          border-bottom: 1px solid ${theme.colors.border} !important;
+        }
+        .react-datepicker__current-month,
+        .react-datepicker__day-name {
+          color: ${theme.colors.text} !important;
+        }
+        .react-datepicker__day {
+          color: ${theme.colors.text} !important;
+        }
+        .react-datepicker__day:hover {
+          background-color: ${theme.colors.primaryLight} !important;
+        }
+        .react-datepicker__day--selected {
+          background-color: ${theme.colors.primary} !important;
+          color: white !important;
+        }
+      `}</style>
+    </div>
+  );
+}
+
+// Main Export with Error Boundary and Suspense
+export default function SaleInvoices() {
+  return (
+    <ApiErrorBoundary>
+      <Suspense fallback={<ComponentLoader />}>
+        <SaleInvoicesContent />
+      </Suspense>
+    </ApiErrorBoundary>
+  );
+}

@@ -1,0 +1,376 @@
+// bunx prisma init (for first one if not found (prisma folder)) ((Optional *))
+// bunx prisma generate
+// bunx prisma db push
+// bunx prisma studio
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum Role {
+  USER
+  ADMIN
+  CASHIER
+}
+
+enum OrderStatus {
+  RESERVED
+  PENDING
+  PAID
+  CONFIRMED
+  CANCELLED
+  FINISHED
+}
+
+enum PaymentMethodType {
+  VODAFONE_CASH
+  ORANGE_CASH
+  ETISALAT_CASH
+  INSTAPAY
+  OTHER
+}
+
+enum DiscountType {
+  PERCENTAGE
+  AMOUNT
+}
+
+enum DiscountStatus {
+  ACTIVE
+  EXPIRED
+  INACTIVE
+}
+
+enum InvoiceStatus {
+  PAID
+  DELETED
+}
+
+enum PurchaseStatus {
+  SUCCESS
+  DELETED
+}
+
+enum ReturnStatus {
+  SUCCESS
+  DELETED
+}
+
+enum NotificationType {
+  GENERAL
+  ORDER_CREATED
+  ORDER_CONFIRMED
+  ORDER_CANCELLED
+}
+
+// Models
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique @db.VarChar(191)
+  email     String   @unique @db.VarChar(191)
+  password  String
+  phone     String?
+  avatar    String?
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders            Order[]            @relation("UserOrders")
+  cancelledOrders   Order[]            @relation("CancelledByUser")
+  favorites         Favorite[]
+  saleInvoices      SaleInvoice[]      @relation("CashierInvoices")
+  purchaseInvoices  PurchaseInvoice[]  @relation("UserPurchases")
+  returnInvoices    ReturnInvoice[]    @relation("UserReturns")
+  notifications     Notification[]
+
+  @@map("users")
+}
+
+model Supplier {
+  id        String   @id @default(uuid())
+  name      String
+  company   String?
+  phone     String?
+  email     String?
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchaseInvoices  PurchaseInvoice[]
+  returnInvoices    ReturnInvoice[]
+
+  @@map("suppliers")
+}
+
+model Customer {
+  id        String   @id @default(uuid())
+  name      String?
+  phone     String?
+  age       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  saleInvoices SaleInvoice[]
+
+  @@map("customers")
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique @db.VarChar(191)
+  catImg    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id            String   @id @default(uuid())
+  name          String
+  description   String?  @db.Text
+  price         Decimal  @db.Decimal(10, 2)
+  stockQuantity Int      @default(0)
+  proudctImg    String?
+  barcode       String   @unique @db.VarChar(191)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  category              Category              @relation(fields: [categoryId], references: [id])
+  categoryId            String
+  orderItems            OrderItem[]
+  favorites             Favorite[]
+  discount              Discount?
+  saleInvoiceItems      SaleInvoiceItem[]
+  purchaseInvoiceItems  PurchaseInvoiceItem[]
+  returnInvoiceItems    ReturnInvoiceItem[]
+
+  @@map("products")
+}
+
+model Discount {
+  id          String         @id @default(uuid())
+  type        DiscountType
+  value       Decimal        @db.Decimal(10, 2)
+  status      DiscountStatus @default(ACTIVE)
+  startDate   DateTime?
+  endDate     DateTime?
+  description String?        @db.Text
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String  @unique
+
+  @@map("discounts")
+}
+
+model SaleInvoice {
+  id            String        @id @default(uuid())
+  invoiceNumber String        @unique @db.VarChar(191)
+  barcode       String        @unique @db.VarChar(191)
+  totalAmount   Decimal       @db.Decimal(10, 2)
+  status        InvoiceStatus @default(PAID)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  cashier      User              @relation("CashierInvoices", fields: [cashierId], references: [id])
+  cashierId    String
+  customer     Customer?         @relation(fields: [customerId], references: [id])
+  customerId   String?
+  invoiceItems SaleInvoiceItem[]
+
+  @@map("sale_invoices")
+}
+
+model SaleInvoiceItem {
+  id         String   @id @default(uuid())
+  quantity   Int
+  unitPrice  Decimal  @db.Decimal(10, 2)
+  totalPrice Decimal  @db.Decimal(10, 2)
+  createdAt  DateTime @default(now())
+
+  invoice   SaleInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoiceId String
+  product   Product     @relation(fields: [productId], references: [id])
+  productId String
+
+  @@unique([invoiceId, productId])
+  @@map("sale_invoice_items")
+}
+
+model PurchaseInvoice {
+  id            String         @id @default(uuid())
+  invoiceNumber String         @unique @db.VarChar(191)
+  barcode       String         @unique @db.VarChar(191)
+  totalAmount   Decimal        @db.Decimal(10, 2)
+  status        PurchaseStatus @default(SUCCESS)
+  notes         String?        @db.Text
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  user         User                  @relation("UserPurchases", fields: [userId], references: [id])
+  userId       String
+  supplier     Supplier              @relation(fields: [supplierId], references: [id])
+  supplierId   String
+  invoiceItems PurchaseInvoiceItem[]
+
+  @@map("purchase_invoices")
+}
+
+model PurchaseInvoiceItem {
+  id        String   @id @default(uuid())
+  quantity  Int
+  unitCost  Decimal  @db.Decimal(10, 2)
+  totalCost Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+
+  invoice   PurchaseInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoiceId String
+  product   Product         @relation(fields: [productId], references: [id])
+  productId String
+
+  @@unique([invoiceId, productId])
+  @@map("purchase_invoice_items")
+}
+
+model ReturnInvoice {
+  id            String       @id @default(uuid())
+  invoiceNumber String       @unique @db.VarChar(191)
+  barcode       String       @unique @db.VarChar(191)
+  totalAmount   Decimal      @db.Decimal(10, 2)
+  status        ReturnStatus @default(SUCCESS)
+  reason        String?      @db.Text
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  user         User                @relation("UserReturns", fields: [userId], references: [id])
+  userId       String
+  supplier     Supplier            @relation(fields: [supplierId], references: [id])
+  supplierId   String
+  invoiceItems ReturnInvoiceItem[]
+
+  @@map("return_invoices")
+}
+
+model ReturnInvoiceItem {
+  id        String   @id @default(uuid())
+  quantity  Int
+  unitCost  Decimal  @db.Decimal(10, 2)
+  totalCost Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+
+  invoice   ReturnInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoiceId String
+  product   Product       @relation(fields: [productId], references: [id])
+  productId String
+
+  @@unique([invoiceId, productId])
+  @@map("return_invoice_items")
+}
+
+model PaymentMethod {
+  id            String            @id @default(uuid())
+  name          String
+  type          PaymentMethodType
+  accountNumber String?
+  description   String?           @db.Text
+  isActive      Boolean           @default(true)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  orders Order[]
+
+  @@map("payment_methods")
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  totalPrice    Decimal     @db.Decimal(10, 2)
+  status        OrderStatus @default(PENDING)
+
+  userName      String?
+  userPhone     String?
+
+  addressName   String?
+  addressLat    String?
+  addressLng    String?
+
+  paymentMethod   PaymentMethod? @relation(fields: [paymentMethodId], references: [id])
+  paymentMethodId String?
+
+  paymentProofImg String?
+
+  reservedUntil DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User    @relation("UserOrders", fields: [userId], references: [id])
+  userId       String
+
+  canceledBy   User?   @relation("CancelledByUser", fields: [canceledById], references: [id])
+  canceledById String?
+
+  orderItems    OrderItem[]
+  notifications Notification[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  quantity  Int
+  price     Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   String
+  product   Product @relation(fields: [productId], references: [id])
+  productId String
+
+  @@unique([orderId, productId])
+  @@map("order_items")
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+
+  @@unique([userId, productId])
+  @@map("favorites")
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  title     String
+  message   String           @db.Text
+  type      NotificationType @default(GENERAL)
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId  String
+
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String?
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}

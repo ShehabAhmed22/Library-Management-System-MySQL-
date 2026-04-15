@@ -1,0 +1,276 @@
+{
+  "translation": {
+    "lms": {
+      "hero": {
+        "title": "🎓 Learning Management System",
+        "subtitle": "A complete learning platform like Udemy - Built with ❤️ by (MosTaFa Abdulrahman && Shehab Elbana)"
+      },
+      "video": {
+        "watch": "▶ Watch Full Demo Video",
+        "duration": "Complete Walkthrough of All Features"
+      },
+      "sections": {
+        "auth": {
+          "badge": "Authentication & User Management",
+          "title": "User Registration & Login",
+          "description": "Sign up, login, and manage your account. Update your profile, change your information, or delete your account anytime.",
+          "f1": "User registration & login",
+          "f2": "Secure password encryption",
+          "f3": "Update profile (name, email, phone, picture, etc.)",
+          "f4": "Delete account",
+          "f5": "Role-based access control (Student / Instructor / Admin)"
+        },
+        "courses": {
+          "badge": "Courses & Content",
+          "title": "Create & Manage Courses",
+          "description": "Create courses, add descriptions, upload images, and manage everything about your courses.",
+          "f1": "Create / Update / Delete courses",
+          "f2": "Search & Paginate courses",
+          "f3": "Short & Long course descriptions",
+          "f4": "Upload & update course images",
+          "f5": "Auto-calculate total duration (based on videos)",
+          "f6": "Manage course status (Draft / Published)"
+        },
+        "videos": {
+          "badge": "Sections & Videos",
+          "title": "Add Videos to Your Courses",
+          "description": "Upload videos to the cloud, organize them into sections, and control who can watch them.",
+          "f1": "Create / Update / Delete sections",
+          "f2": "Add & manage course videos",
+          "f3": "Upload videos (Cloud/File service)",
+          "f4": "Auto-calculate video duration",
+          "f5": "Secure access (only for enrolled users)"
+        },
+        "quizzes": {
+          "badge": "Quizzes & Exams",
+          "title": "Create Quizzes & Exams",
+          "description": "Make quizzes with multiple questions, set time limits, and get automatic scoring.",
+          "f1": "Create / Update / Delete quizzes",
+          "f2": "Add multiple questions per quiz",
+          "f3": "Timed quizzes (set duration)",
+          "f4": "Auto-scoring system",
+          "f5": "Leaving/Navigating = Score = 0"
+        },
+        "enrollment": {
+          "badge": "Enrollment & Progress",
+          "title": "Track Course Progress",
+          "description": "Enroll in courses, track your progress, and see what you've completed.",
+          "f1": "Enroll users in courses",
+          "f2": "Track course progress (sections/videos)",
+          "f3": "Store completed quizzes",
+          "f4": "Purchased courses management",
+          "f5": "Restrict locked content for non-enrolled users"
+        },
+        "payments": {
+          "badge": "Payments & Transactions",
+          "title": "Purchase Courses",
+          "description": "Buy courses securely. All payments are managed by admins.",
+          "f1": "Store purchase transactions",
+          "f2": "Payments restricted to Admins",
+          "f3": "Add purchased courses to user profile",
+          "f4": "View all your purchased courses"
+        },
+        "social": {
+          "badge": "Posts, Comments & Replies",
+          "title": "Social Features",
+          "description": "Create posts, comment, reply, and like content from other users.",
+          "f1": "Create / Update / Delete posts (Text + Images)",
+          "f2": "Like/Unlike posts",
+          "f3": "Add/Delete comments",
+          "f4": "Like/Unlike comments",
+          "f5": "Add/Delete replies"
+        },
+        "notifications": {
+          "badge": "Notifications",
+          "title": "Get Notified",
+          "description": "Receive notifications when someone likes your post, comments, replies, or follows you.",
+          "f1": "Notifications for Post Likes",
+          "f2": "Notifications for Comment Likes",
+          "f3": "Notifications for New Comments",
+          "f4": "Notifications for New Replies",
+          "f5": "Count unread notifications & Mark as read"
+        },
+        "analytics": {
+          "badge": "Progress & Analytics",
+          "title": "View Your Progress",
+          "description": "See your course completion percentage, quiz scores, and overall learning progress.",
+          "f1": "Course completion %",
+          "f2": "Track watched videos per user",
+          "f3": "Track completed quizzes",
+          "f4": "Instructor dashboard (courses, students, progress)",
+          "f5": "Admin dashboard (users, payments, stats)"
+        }
+      },
+      "tech": {
+        "title": "Built with Modern Technology",
+        "subtitle": "Powerful and reliable tech stack for the best learning experience",
+        "backend": "Backend",
+        "frontend": "Frontend"
+      },
+      "footer": {
+        "built": "Built with ❤️ by (MosTaFa Abdulrahman && Shehab Elbana)"
+      }
+    },
+    "footer": {
+      "about": {
+        "title": "Library System",
+        "description": "A comprehensive Library Management System built with modern technologies to provide the best reading and book discovery experience.",
+        "madeWith": "Made with",
+        "and": "and"
+      },
+      "developers": {
+        "title": "Developer",
+        "role": "Full Stack Developer",
+        "whatsapp": "WhatsApp",
+        "firstName": "MosTaFa Abdulrahman",
+        "lastName": "Shehab Elbana"
+      },
+      "connect": {
+        "title": "Connect With Us"
+      },
+      "tech": {
+        "title": "Technology Stack",
+        "builtWith": "Built with",
+        "and": "and"
+      },
+      "bottom": {
+        "copyright": "Library System. All rights reserved.",
+        "starGithub": "Star us on GitHub!"
+      }
+    },
+    "welcome": "Welcome to our company",
+    "home": "Home",
+    "about": "About",
+    "contact": "Contact",
+    "contactUs": "Contact Us",
+    "services": "Services",
+    "products": "Products",
+    "blog": "Blog",
+    "applyNow": "Apply Now",
+    "theme": "Theme",
+    "language": "Language",
+    "changeTheme": "Change Theme",
+    "changeLanguage": "Change Language",
+    "description": "Modern web application with multi-theme and language support.",
+    "getStarted": "Get Started",
+    "learnMore": "Learn More",
+    "ourMission": "Our Mission",
+    "ourVision": "Our Vision",
+    "team": "Our Team",
+    "hello": "Hello",
+    "goodbye": "Goodbye",
+
+    "Smarter identity governance for third-party and non-employee users.": "Smarter identity governance for third-party and non-employee users.",
+    "Quick links": "Quick links",
+    "Why Anomalix": "Why Anomalix",
+    "idGenius": "idGenius",
+    "Contact us": "Contact us",
+    "Non-employees": "Non-employees",
+    "Vendors": "Vendors",
+    "IAM services": "IAM services",
+    "IAM advisory services": "IAM advisory services",
+    "IAM consulting & implementation": "IAM consulting & implementation",
+    "Managed identity services": "Managed identity services",
+    "Resources": "Resources",
+    "Case studies": "Case studies",
+    "White papers": "White papers",
+    "Blogs": "Blogs",
+    "Press": "Press",
+    "Webinars": "Webinars",
+    "Address": "Address",
+    "All rights reserved.": "All rights reserved.",
+    "Privacy Policy": "Privacy Policy",
+    "Terms of Service": "Terms of Service",
+
+    "Our": "Our",
+    "Products": "Products",
+    "We created a range of products to promote your growth": "We created a range of products to promote your growth",
+    "Loading products...": "Loading products...",
+    "Failed to load products. Please try again.": "Failed to load products. Please try again.",
+    "Try Again": "Try Again",
+    "New": "New",
+    "Previous": "Previous",
+    "Next": "Next",
+    "No products available at the moment.": "No products available at the moment.",
+
+    "Back to Products": "Back to Products",
+    "Loading product details...": "Loading product details...",
+    "Product not found": "Product not found",
+    "Go Back": "Go Back",
+    "reviews": "reviews",
+    "Created": "Created",
+    "Product ID": "Product ID",
+    "Description": "Description",
+    "Key Features": "Key Features",
+    "Premium Quality Materials": "Premium Quality Materials",
+    "Advanced Technology": "Advanced Technology",
+    "Easy to Use Interface": "Easy to Use Interface",
+    "24/7 Customer Support": "24/7 Customer Support",
+    "1 Year Warranty": "1 Year Warranty",
+    "Contact Sales": "Contact Sales",
+    "Why Choose This Product?": "Why Choose This Product?",
+    "Reliability": "Reliability",
+    "Built to last with premium materials": "Built to last with premium materials",
+    "Innovation": "Innovation",
+    "Cutting-edge technology for best results": "Cutting-edge technology for best results",
+    "Support": "Support",
+    "Expert team ready to help 24/7": "Expert team ready to help 24/7",
+
+    "Empowering Business Through Technology": "Empowering Business Through Technology",
+    "Leading provider of innovative POS Systems and comprehensive ERP Solutions designed to transform businesses and drive growth across industries.": "Leading provider of innovative POS Systems and comprehensive ERP Solutions designed to transform businesses and drive growth across industries.",
+    "Happy Clients": "Happy Clients",
+    "Years Experience": "Years Experience",
+    "Success Rate": "Success Rate",
+    "Support Available": "Support Available",
+
+    "Our Mission": "Our Mission",
+    "To empower businesses of all sizes with innovative, reliable, and user-friendly technology solutions. We strive to simplify complex business processes through our state-of-the-art POS Systems and integrated ERP platforms, enabling our clients to focus on what matters most - growing their business.": "To empower businesses of all sizes with innovative, reliable, and user-friendly technology solutions. We strive to simplify complex business processes through our state-of-the-art POS Systems and integrated ERP platforms, enabling our clients to focus on what matters most - growing their business.",
+    "Our Vision": "Our Vision",
+    "To become the most trusted technology partner for businesses worldwide, recognized for delivering cutting-edge solutions that drive digital transformation. We envision a future where every business, regardless of size, has access to enterprise-grade technology that accelerates growth and maximizes efficiency.": "To become the most trusted technology partner for businesses worldwide, recognized for delivering cutting-edge solutions that drive digital transformation. We envision a future where every business, regardless of size, has access to enterprise-grade technology that accelerates growth and maximizes efficiency.",
+
+    "ERP Modules": "ERP Modules",
+    "Comprehensive enterprise resource planning system with 8 powerful modules to manage every aspect of your business": "Comprehensive enterprise resource planning system with 8 powerful modules to manage every aspect of your business",
+    "Sales Management": "Sales Management",
+    "Streamline your sales process from quotation to delivery with automated workflows and real-time tracking.": "Streamline your sales process from quotation to delivery with automated workflows and real-time tracking.",
+    "Inventory Control": "Inventory Control",
+    "Track stock levels, manage warehouses, and automate reordering with intelligent inventory management.": "Track stock levels, manage warehouses, and automate reordering with intelligent inventory management.",
+    "Financial Accounting": "Financial Accounting",
+    "Complete financial management with general ledger, accounts payable/receivable, and financial reporting.": "Complete financial management with general ledger, accounts payable/receivable, and financial reporting.",
+    "Purchasing & Procurement": "Purchasing & Procurement",
+    "Optimize purchasing decisions, manage suppliers, and control costs with advanced procurement tools.": "Optimize purchasing decisions, manage suppliers, and control costs with advanced procurement tools.",
+    "Human Resources": "Human Resources",
+    "Manage employee data, payroll, attendance, and performance evaluations in one integrated system.": "Manage employee data, payroll, attendance, and performance evaluations in one integrated system.",
+    "Business Intelligence": "Business Intelligence",
+    "Make data-driven decisions with powerful analytics, dashboards, and customizable reports.": "Make data-driven decisions with powerful analytics, dashboards, and customizable reports.",
+    "Warehouse Management": "Warehouse Management",
+    "Optimize warehouse operations with bin locations, pick/pack workflows, and shipping integration.": "Optimize warehouse operations with bin locations, pick/pack workflows, and shipping integration.",
+    "Supply Chain Management": "Supply Chain Management",
+    "End-to-end supply chain visibility from suppliers to customers with logistics optimization.": "End-to-end supply chain visibility from suppliers to customers with logistics optimization.",
+
+    "Advanced": "Advanced",
+    "POS System": "POS System",
+    "Our cutting-edge Point of Sale system is designed for speed, reliability, and ease of use. Perfect for retail, restaurants, and service businesses of all sizes.": "Our cutting-edge Point of Sale system is designed for speed, reliability, and ease of use. Perfect for retail, restaurants, and service businesses of all sizes.",
+    "Lightning-fast transaction processing": "Lightning-fast transaction processing",
+    "Multi-payment method support": "Multi-payment method support",
+    "Real-time inventory synchronization": "Real-time inventory synchronization",
+    "Cloud-based with offline capability": "Cloud-based with offline capability",
+    "Comprehensive sales analytics": "Comprehensive sales analytics",
+    "Customer loyalty program integration": "Customer loyalty program integration",
+    "Transform Your Business": "Transform Your Business",
+    "Experience the power of integrated POS and ERP working together seamlessly": "Experience the power of integrated POS and ERP working together seamlessly",
+
+    "Our Core": "Our Core",
+    "Values": "Values",
+    "The principles that guide everything we do": "The principles that guide everything we do",
+    "Trust & Security": "Trust & Security",
+    "Bank-grade security and data protection for your business": "Bank-grade security and data protection for your business",
+    "Customer Focus": "Customer Focus",
+    "Your success is our priority with dedicated support": "Your success is our priority with dedicated support",
+    "Excellence": "Excellence",
+    "Commitment to delivering the highest quality solutions": "Commitment to delivering the highest quality solutions",
+    "Ready to Transform Your Business?": "Ready to Transform Your Business?",
+    "Join hundreds of successful businesses using AREEB solutions": "Join hundreds of successful businesses using AREEB solutions",
+    "Get Started": "Get Started",
+    "Contact Us": "Contact Us"
+  }
+}

@@ -1,0 +1,11 @@
+1- Handle Order With multriple Status (Reserverd,Pending,Paid,Confirmed) and
+    add Payment-Methods and add phone number transferd in Order Table ✅
+
+2- in Products.jsx make desc as optional ✅
+3- make barcode in product as manual ✅
+4- show Desc+Date on Products for any user ✅
+5- add photos in slider ✅
+6- make slider with discount product go to single Product Page
+7- Show Alrayann in mobile screen
+8- make filters in Home.jsx page as scroll-X
+9- make Bulk Insert products in Excel ✅
